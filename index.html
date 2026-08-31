@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#58cc02" />
+<title>人体发育学基础 · 连线配对记忆游戏</title>
+<style>
+  :root{
+    --green:#58cc02;
+    --green-dark:#46a302;
+    --green-light:#d7ffb8;
+    --yellow:#ffc800;
+    --orange:#ff9600;
+    --red:#ff4b4b;
+    --blue:#1cb0f6;
+    --purple:#ce82ff;
+    --pink:#ff86c8;
+    --ink:#3c3c3c;
+    --muted:#8a8a8a;
+    --line:#e5e5e5;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Comic Sans MS","Chalkboard SE","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    background:linear-gradient(160deg,#eaf6ff 0%,#fff1f6 55%,#fff6e8 100%);
+    min-height:100vh;
+    color:var(--ink);
+  }
+  .app{max-width:880px;margin:0 auto;padding:18px 16px 60px;}
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .logo{
+    width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:28px;background:linear-gradient(135deg,var(--yellow),var(--orange));
+    box-shadow:0 4px 0 rgba(0,0,0,.14);
+  }
+  h1{font-size:22px;line-height:1.2;}
+  h1 small{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:2px;}
+  .tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .btn{
+    border:none;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;cursor:pointer;
+    font-family:inherit;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.14);
+    transition:transform .1s ease,filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.06);}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.14);}
+  .btn-green{background:var(--green);}
+  .btn-blue{background:var(--blue);}
+  .btn-purple{background:var(--purple);}
+  .btn-ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.08);}
+  select.bank{
+    border:2px solid var(--line);border-radius:14px;padding:9px 10px;font-size:14px;font-weight:700;
+    font-family:inherit;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);
+    max-width:200px;
+  }
+  .subtitle{
+    font-size:15px;line-height:1.6;color:#555;margin:4px 0 14px;padding:12px 16px;
+    background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.06);
+  }
+  .progress-track{height:20px;background:#e9e9e9;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.08);}
+  .progress-fill{
+    height:100%;width:0%;background:linear-gradient(90deg,var(--green),#7ae03c);border-radius:12px;
+    transition:width .45s cubic-bezier(.2,.9,.3,1.2);position:relative;
+  }
+  .progress-fill::after{content:"";position:absolute;inset:2px;background:linear-gradient(180deg,rgba(255,255,255,.45),transparent);border-radius:10px;}
+  .stats{display:flex;gap:10px;margin:12px 0 4px;flex-wrap:wrap;}
+  .stat{
+    background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;
+    font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center;box-shadow:0 3px 0 rgba(0,0,0,.06);
+  }
+  .stat b{font-size:16px;}
+  .stat.ok b{color:var(--green);}
+  .stat.bad b{color:var(--red);}
+  .hint{font-size:13px;color:var(--muted);margin:12px 0 4px;text-align:center;font-weight:700;}
+  .game{
+    position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:10px 2px 30px;
+  }
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0;}
+  .card{
+    position:relative;background:var(--card);border:3px solid var(--line);border-radius:16px;
+    padding:13px 15px;font-size:15px;line-height:1.55;font-weight:700;cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,.08);transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease,opacity .35s ease,background .25s ease;
+    user-select:none;touch-action:manipulation;animation:cardIn .35s both;
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}
+  .card:hover{transform:translateY(-2px);}
+  .card:active{transform:translateY(1px);}
+  .card .tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.5px;margin-bottom:5px;}
+  .card .qtext{word-break:break-word;}
+  .card.left{border-left:9px solid var(--blue);}
+  .card.left:nth-child(3n+1){border-left-color:var(--blue);}
+  .card.left:nth-child(3n+2){border-left-color:var(--purple);}
+  .card.left:nth-child(3n){border-left-color:var(--orange);}
+  .card.right{border-right:9px solid var(--green);}
+  .card.selected{
+    border-color:var(--green);background:#f2ffe4;
+    box-shadow:0 0 0 4px rgba(88,204,2,.22),0 4px 0 rgba(0,0,0,.08);transform:scale(1.02);
+  }
+  .card.matched{opacity:.6;pointer-events:none;border-color:var(--green);background:var(--green-light);}
+  .card.matched .check{
+    position:absolute;top:-12px;right:-10px;width:30px;height:30px;border-radius:50%;background:var(--green);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;
+    box-shadow:0 3px 0 rgba(0,0,0,.15);animation:pop .35s;
+  }
+  @keyframes pop{from{transform:scale(.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .card.wrong{border-color:var(--red)!important;background:#ffecec!important;animation:shake .45s;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-7px);}
+    40%{transform:translateX(7px);}
+    60%{transform:translateX(-5px);}
+    80%{transform:translateX(5px);}
+  }
+  svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;}
+  .line-under{stroke:#fff;stroke-width:9;fill:none;stroke-linecap:round;opacity:.95;}
+  .line-main{fill:none;stroke-linecap:round;stroke-width:5;}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);
+    width:min(620px,92vw);max-height:42vh;overflow:auto;background:#fff;border:3px solid var(--green);
+    border-radius:18px;padding:12px 16px;opacity:0;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.18);
+    z-index:90;transition:transform .3s cubic-bezier(.2,.9,.3,1.3),opacity .3s;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+  .toast .t-title{font-weight:900;color:var(--green);font-size:14px;margin-bottom:4px;}
+  .toast .t-text{font-size:13.5px;line-height:1.6;color:#444;}
+  .review-toggle{margin:4px auto 8px;display:block;}
+  .review-panel{display:none;background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:8px;}
+  .review-panel.open{display:block;}
+  .review-panel h3{font-size:15px;margin-bottom:10px;color:var(--purple);}
+  .review-item{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.6;}
+  .review-item .rq{color:#555;font-weight:700;}
+  .review-item .ra{color:var(--green);font-weight:900;margin-top:3px;}
+  .review-item .re{color:#666;margin-top:4px;}
+  .overlay{
+    position:fixed;inset:0;background:rgba(30,30,55,.5);display:flex;align-items:center;justify-content:center;
+    padding:16px;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .modal{
+    background:#fff;border-radius:26px;max-width:660px;width:100%;max-height:86vh;overflow-y:auto;padding:26px;
+    text-align:center;transform:scale(.85);transition:transform .25s cubic-bezier(.2,.9,.3,1.2);
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+  }
+  .overlay.show .modal{transform:scale(1);}
+  .modal .emoji-big{font-size:56px;}
+  .modal h2{font-size:24px;margin:6px 0 4px;}
+  .modal .sub{color:var(--muted);font-size:14px;margin-bottom:12px;}
+  .modal-stats{display:flex;justify-content:center;gap:12px;margin:14px 0;flex-wrap:wrap;}
+  .modal-stat{background:#f5f5f5;border-radius:16px;padding:10px 18px;min-width:92px;}
+  .modal-stat .num{font-size:26px;font-weight:900;}
+  .modal-stat.ok .num{color:var(--green);}
+  .modal-stat.bad .num{color:var(--red);}
+  .modal-stat .lbl{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px;}
+  .rating{font-size:16px;font-weight:800;color:var(--purple);margin:4px 0 6px;}
+  .modal-review{margin:14px 0;text-align:left;}
+  .modal-review h4{font-size:15px;margin-bottom:10px;color:var(--ink);}
+  .modal .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden;}
+  .confetti-piece{position:absolute;top:-24px;animation:confettiFall linear forwards;}
+  @keyframes confettiFall{
+    0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+    100%{transform:translateY(105vh) rotate(760deg);opacity:.85;}
+  }
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 0 8px;line-height:1.7;}
+  @media (max-width:640px){
+    h1{font-size:18px;}
+    .card{font-size:13.5px;padding:11px 12px;}
+    .game{gap:12px;}
+    .modal{padding:20px 14px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">🧠</div>
+    <h1>人体发育学基础<small>连线配对 · 记忆小游戏</small></h1>
+    <div class="tools">
+      <select id="bankSelect" class="bank" title="选择知识点分组"></select>
+      <button id="soundBtn" class="btn btn-ghost" title="声音开关">🔊</button>
+      <button id="restartBtn" class="btn btn-blue" title="重新开始">🔄 重来</button>
+    </div>
+  </header>
+
+  <div class="subtitle" id="subtitle"></div>
+
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="stats">
+    <div class="stat ok">✅ 正确 <b id="correctNum">0</b></div>
+    <div class="stat bad">❌ 错误 <b id="wrongNum">0</b></div>
+    <div class="stat">⏱️ 用时 <b id="timeNum">00:00</b></div>
+    <div class="stat">📚 进度 <b id="progressNum">0/0</b></div>
+  </div>
+
+  <p class="hint">👇 点击左侧「题目」卡片，再点击右侧对应的「答案」卡片，即可完成连线配对</p>
+
+  <div class="game" id="game">
+    <div class="col" id="colLeft"></div>
+    <svg class="lines" id="lines" aria-hidden="true"></svg>
+    <div class="col" id="colRight"></div>
+  </div>
+
+  <button class="btn btn-purple review-toggle" id="reviewToggle">📖 查看本组知识点与解析</button>
+  <div class="review-panel" id="reviewPanel"></div>
+
+  <footer>🧠 人体发育学基础 · 纯前端单文件小游戏，无需联网 · 连线内容可随时扩充<br>参考多邻国单词配对玩法 · 多巴胺配色</footer>
+</div>
+
+<div class="toast" id="toast">
+  <div class="t-title" id="toastTitle"></div>
+  <div class="t-text" id="toastText"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="emoji-big">🎉</div>
+    <h2>全部配对成功！</h2>
+    <p class="sub" id="modalSub"></p>
+    <div class="modal-stats">
+      <div class="modal-stat ok"><div class="num" id="mCorrect">0</div><div class="lbl">正确</div></div>
+      <div class="modal-stat bad"><div class="num" id="mWrong">0</div><div class="lbl">错误</div></div>
+      <div class="modal-stat"><div class="num" id="mTime">00:00</div><div class="lbl">用时</div></div>
+      <div class="modal-stat"><div class="num" id="mAccuracy">0%</div><div class="lbl">正确率</div></div>
+    </div>
+    <p class="rating" id="rating"></p>
+    <div class="modal-review">
+      <h4>📖 知识点回顾（答案 + 解析）</h4>
+      <div id="modalReviewList"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-green" id="againBtn">🔄 再来一局</button>
+      <button class="btn btn-ghost" id="closeBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="confetti"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+ * ★★★ 知识点配置区（以后加新知识点只需改这里）★★★
+ *
+ * 1. 在 BANKS 数组中复制一个 { ... } 对象（记得在前一个对象后面加逗号）；
+ * 2. 修改 id / title / subtitle / pairs；
+ * 3. pairs 里每个条目就是一道连线题：
+ *      left        : 左侧卡片显示的内容（现象 / 题目）
+ *      answer      : 右侧卡片显示的答案（不同题目可以共用同一个答案，
+ *                     如本组就有两题答案都是“生长 (Growth)”）
+ *      explanation : 连线正确后展示的解析
+ *    （可选）leftTag / rightTag：左右卡片的小标签文字，默认“题目 / 答案”
+ * 4. 保存文件后，直接用浏览器打开即可看到新的一组题目；
+ * 5. 如果 BANKS 里有多组题目，页面左上角会出现下拉框可随时切换。
+ * ===================================================================== */
+const BANKS = [
+  {
+    id: "growth-basics",
+    title: "生长 · 发育 · 成熟 · 老化",
+    subtitle: "请判断以下 5 个现象分别属于 生长 / 发育 / 成熟 / 老化？",
+    leftTag: "现象",
+    rightTag: "答案",
+    pairs: [
+      {
+        id: "p1",
+        left: "一个6个月大的婴儿，体重从出生时的3.5kg增长到了8kg。",
+        answer: "生长 (Growth)",
+        explanation: "这是身体在“量”上的增加，可以通过体重秤精确测量，是典型的生长现象。"
+      },
+      {
+        id: "p2",
+        left: "一个9个月大的宝宝，开始能用拇指和食指捏起很小的饼干碎屑。",
+        answer: "发育 (Development)",
+        explanation: "这是精细动作功能的“质变”：从最初的全手掌抓握到更精细的捏取，体现了神经系统和肌肉控制功能的成熟与分化。"
+      },
+      {
+        id: "p3",
+        left: "一个12个月大的幼儿，腕骨的骨化中心在X光片下清晰可见，数量符合该年龄段标准。",
+        answer: "成熟 (Maturation)",
+        explanation: "骨龄是判断骨骼系统是否达到特定年龄应有“稳定、完全”状态的重要指标，反映的是一种结果和状态。"
+      },
+      {
+        id: "p4",
+        left: "一位70岁的老人，发现自己的步态比以前慢，记忆力也有所减退。",
+        answer: "老化 (Aging)",
+        explanation: "这是生命后期出现的生理和心理功能衰退现象，与生长期的“生长”和“发育”方向相反。"
+      },
+      {
+        id: "p5",
+        left: "一个青春期的男孩，在一年内身高猛增了10厘米。",
+        answer: "生长 (Growth)",
+        explanation: "这是青春期生长突增的典型表现，是身体形态在“量”上的快速增加。"
+      }
+    ]
+  }
+];
+
+/* 以后新增第二组知识点：在 BANKS 数组的 ] 前加一个逗号，然后把下面
+ * 这段（去掉注释符号后）粘贴进去即可，游戏会自动生成下拉框切换题目组。
+  ,
+  {
+    id: "example-bank-2",
+    title: "第二组知识点（示例）",
+    subtitle: "这是第二组的问题描述，可以自己修改……",
+    leftTag: "题目",
+    rightTag: "答案",
+    pairs: [
+      { id: "e1", left: "这里写问题一……", answer: "答案一", explanation: "解析一……" },
+      { id: "e2", left: "这里写问题二……", answer: "答案二", explanation: "解析二……" }
+    ]
+  }
+*/
+
+/* ============================ 工具函数 ============================ */
+const $  = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+
+/* ============================ 游戏状态 ============================ */
+let bankIndex = 0;
+let pairById = {};
+let selected = null;
+let matchedCount = 0;
+let totalCount = 0;
+let correct = 0;
+let wrong = 0;
+let startTime = 0;
+let timerId = null;
+let permanentLines = [];
+let muted = false;
+let audioCtx = null;
+let toastTimer = null;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/* ===================== 音效（WebAudio，无需外部文件） ===================== */
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ audioCtx = null; }
+  }
+  if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume(); }
+}
+function tone(freq, start, dur, type, vol){
+  if(muted || !audioCtx) return;
+  try{
+    const t = audioCtx.currentTime + start;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }catch(e){}
+}
+function playClick(){ tone(600, 0, 0.06, "triangle", 0.05); }
+function playSuccess(){ tone(523.25, 0, 0.12, "triangle", 0.13); tone(659.25, 0.1, 0.12, "triangle", 0.13); tone(783.99, 0.2, 0.22, "triangle", 0.13); }
+function playError(){ tone(220, 0, 0.18, "sawtooth", 0.05); tone(160, 0.14, 0.25, "sawtooth", 0.05); }
+function playWin(){
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.12, 0.18, "triangle", 0.11));
+  tone(1318.5, 0.55, 0.4, "triangle", 0.11);
+}
+
+/* ============================ 界面刷新 ============================ */
+function updateProgress(){
+  const pct = totalCount ? (matchedCount / totalCount * 100) : 0;
+  $("#progressFill").style.width = pct + "%";
+  $("#progressNum").textContent = matchedCount + "/" + totalCount;
+}
+function updateStats(){
+  $("#correctNum").textContent = correct;
+  $("#wrongNum").textContent = wrong;
+}
+function updateTime(){
+  const s = Math.floor((Date.now() - startTime) / 1000);
+  $("#timeNum").textContent = pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+}
+
+/* ============================ 连线绘制 ============================ */
+function anchor(el, side){
+  const svg = $("#lines");
+  const svgRect = svg.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if(side === "left"){
+    return { x: r.right - svgRect.left, y: r.top + r.height / 2 - svgRect.top };
+  }
+  return { x: r.left - svgRect.left, y: r.top + r.height / 2 - svgRect.top };
+}
+function makePathD(fromEl, toEl){
+  const a = anchor(fromEl, "left");
+  const b = anchor(toEl, "right");
+  const dx = Math.max(50, (b.x - a.x) / 2);
+  return "M " + a.x + " " + a.y +
+         " C " + (a.x + dx) + " " + a.y + ", " + (b.x - dx) + " " + b.y + ", " + b.x + " " + b.y;
+}
+function drawLine(fromEl, toEl, color){
+  const svg = $("#lines");
+  const g = document.createElementNS(SVG_NS, "g");
+  const under = document.createElementNS(SVG_NS, "path");
+  const main = document.createElementNS(SVG_NS, "path");
+  under.setAttribute("class", "line-under");
+  main.setAttribute("class", "line-main");
+  main.setAttribute("stroke", color);
+  g.appendChild(under);
+  g.appendChild(main);
+  svg.appendChild(g);
+  const d = makePathD(fromEl, toEl);
+  under.setAttribute("d", d);
+  main.setAttribute("d", d);
+  const len = main.getTotalLength();
+  main.style.strokeDasharray = len;
+  main.style.strokeDashoffset = len;
+  main.style.transition = "stroke-dashoffset .28s ease";
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { main.style.strokeDashoffset = 0; });
+  });
+  setTimeout(() => {
+    main.style.strokeDasharray = "";
+    main.style.strokeDashoffset = "";
+    main.style.transition = "";
+  }, 400);
+  return { g, from: fromEl, to: toEl };
+}
+function updateLines(){
+  permanentLines.forEach((l) => {
+    const d = makePathD(l.from, l.to);
+    Array.prototype.forEach.call(l.g.querySelectorAll("path"), (p) => p.setAttribute("d", d));
+  });
+}
+window.addEventListener("resize", updateLines);
+
+/* ============================ 卡片交互 ============================ */
+function onCardClick(card){
+  ensureAudio();
+  if(card.classList.contains("matched")) return;
+  if(!selected){
+    selected = card;
+    card.classList.add("selected");
+    playClick();
+    return;
+  }
+  if(selected === card){
+    selected.classList.remove("selected");
+    selected = null;
+    return;
+  }
+  if(selected.dataset.side === card.dataset.side){
+    selected.classList.remove("selected");
+    selected = card;
+    card.classList.add("selected");
+    playClick();
+    return;
+  }
+  attemptMatch(selected, card);
+}
+function clearSelection(){
+  if(selected){ selected.classList.remove("selected"); selected = null; }
+}
+function attemptMatch(a, b){
+  const leftCard  = a.dataset.side === "left" ? a : b;
+  const rightCard = a.dataset.side === "left" ? b : a;
+  clearSelection();
+  if(leftCard.dataset.answer === rightCard.dataset.answer){
+    handleCorrect(leftCard, rightCard);
+  }else{
+    handleWrong(leftCard, rightCard);
+  }
+}
+function handleCorrect(leftCard, rightCard){
+  correct++;
+  matchedCount++;
+  const pair = pairById[leftCard.dataset.pair];
+  leftCard.classList.add("matched");
+  rightCard.classList.add("matched");
+  leftCard.insertAdjacentHTML("beforeend", '<span class="check">✓</span>');
+  rightCard.insertAdjacentHTML("beforeend", '<span class="check">✓</span>');
+  permanentLines.push(drawLine(leftCard, rightCard, "#58cc02"));
+  showToast("✅ 回答正确",
+    "「" + pair.left + "」 → <b>" + pair.answer + "</b><br>💡 " + pair.explanation);
+  playSuccess();
+  updateProgress();
+  updateStats();
+  if(matchedCount === totalCount) completeGame();
+}
+function handleWrong(leftCard, rightCard){
+  wrong++;
+  leftCard.classList.add("wrong");
+  rightCard.classList.add("wrong");
+  const line = drawLine(leftCard, rightCard, "#ff4b4b");
+  playError();
+  updateStats();
+  setTimeout(() => {
+    leftCard.classList.remove("wrong");
+    rightCard.classList.remove("wrong");
+    if(line.g.parentNode) line.g.parentNode.removeChild(line.g);
+  }, 550);
+}
+
+/* ============================ 提示气泡 ============================ */
+function showToast(title, html){
+  $("#toastTitle").textContent = title;
+  $("#toastText").innerHTML = html;
+  $("#toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("#toast").classList.remove("show"), 5000);
+}
+
+/* ============================ 通关结算 ============================ */
+function completeGame(){
+  clearInterval(timerId);
+  const s = Math.floor((Date.now() - startTime) / 1000);
+  const timeStr = pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+  $("#mCorrect").textContent = correct;
+  $("#mWrong").textContent = wrong;
+  $("#mTime").textContent = timeStr;
+  const attempts = correct + wrong;
+  const acc = attempts ? Math.round(correct / attempts * 100) : 100;
+  $("#mAccuracy").textContent = acc + "%";
+
+  let rating, sub;
+  if(acc === 100 && wrong === 0){
+    rating = "🏆 完美通关！"; sub = "全对零失误，这些知识点你已经牢牢掌握啦！";
+  }else if(acc >= 80){
+    rating = "🌟 非常棒！"; sub = "只有少量失误，再看一眼解析巩固一下吧。";
+  }else if(acc >= 60){
+    rating = "👍 不错哦！"; sub = "建议回顾下方解析，然后重新挑战一次。";
+  }else{
+    rating = "💪 别灰心！"; sub = "先认真看一遍知识点与解析，再来一局试试。";
+  }
+  $("#rating").textContent = rating;
+  $("#modalSub").textContent = sub;
+
+  const list = $("#modalReviewList");
+  list.innerHTML = "";
+  BANKS[bankIndex].pairs.forEach((p) => {
+    const d = document.createElement("div");
+    d.className = "review-item";
+    d.innerHTML = '<div class="rq">📌 ' + p.left + '</div>' +
+                  '<div class="ra">→ ' + p.answer + '</div>' +
+                  '<div class="re">💡 ' + p.explanation + '</div>';
+    list.appendChild(d);
+  });
+  $("#overlay").classList.add("show");
+  playWin();
+  launchConfetti();
+}
+
+/* ============================ 彩带 ============================ */
+function launchConfetti(){
+  const host = $("#confetti");
+  const colors = ["#58cc02", "#ffc800", "#ff9600", "#ce82ff", "#1cb0f6", "#ff4b4b", "#ff86c8"];
+  for(let i = 0; i < 150; i++){
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.style.left = (Math.random() * 100) + "vw";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    const dur = 2.2 + Math.random() * 2.2;
+    p.style.animationDuration = dur + "s";
+    p.style.animationDelay = (Math.random() * 0.9) + "s";
+    p.style.width = (6 + Math.random() * 7) + "px";
+    p.style.height = (10 + Math.random() * 8) + "px";
+    p.style.borderRadius = Math.random() > 0.5 ? "50%" : "3px";
+    host.appendChild(p);
+    setTimeout(() => { if(p.parentNode) p.parentNode.removeChild(p); }, (dur + 1.2) * 1000);
+  }
+}
+
+/* ============================ 知识点面板 ============================ */
+function buildReviewPanel(){
+  const panel = $("#reviewPanel");
+  const bank = BANKS[bankIndex];
+  panel.innerHTML = "<h3>📖 " + bank.title + " · 知识点与解析</h3>";
+  bank.pairs.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.className = "review-item";
+    d.innerHTML = '<div class="rq">' + (i + 1) + '. ' + p.left + '</div>' +
+                  '<div class="ra">→ ' + p.answer + '</div>' +
+                  '<div class="re">💡 ' + p.explanation + '</div>';
+    panel.appendChild(d);
+  });
+}
+
+/* ============================ 开始游戏 ============================ */
+function startGame(){
+  clearInterval(timerId);
+  const bank = BANKS[bankIndex];
+  pairById = {};
+  bank.pairs.forEach((p) => { pairById[p.id] = p; });
+
+  $("#subtitle").textContent = bank.subtitle;
+  document.title = bank.title + " · 连线配对记忆游戏";
+
+  const leftTag  = bank.leftTag  || "题目";
+  const rightTag = bank.rightTag || "答案";
+
+  totalCount = bank.pairs.length;
+  correct = 0; wrong = 0; matchedCount = 0;
+  selected = null;
+  permanentLines = [];
+
+  $("#lines").innerHTML = "";
+  $("#colLeft").innerHTML = "";
+  $("#colRight").innerHTML = "";
+  $("#overlay").classList.remove("show");
+
+  const leftItems = shuffle(bank.pairs);
+  leftItems.forEach((pair, i) => {
+    const el = document.createElement("div");
+    el.className = "card left";
+    el.dataset.side = "left";
+    el.dataset.pair = pair.id;
+    el.dataset.answer = pair.answer;
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    el.style.animationDelay = (i * 0.06) + "s";
+    el.innerHTML = '<span class="tag">' + leftTag + '</span><div class="qtext"></div>';
+    el.querySelector(".qtext").textContent = pair.left;
+    el.addEventListener("click", () => onCardClick(el));
+    el.addEventListener("keydown", (e) => {
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); onCardClick(el); }
+    });
+    $("#colLeft").appendChild(el);
+  });
+
+  const rightItems = shuffle(bank.pairs);
+  rightItems.forEach((pair, i) => {
+    const el = document.createElement("div");
+    el.className = "card right";
+    el.dataset.side = "right";
+    el.dataset.pair = pair.id;
+    el.dataset.answer = pair.answer;
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    el.style.animationDelay = (i * 0.06) + "s";
+    el.innerHTML = '<span class="tag">' + rightTag + '</span><div class="qtext"></div>';
+    el.querySelector(".qtext").textContent = pair.answer;
+    el.addEventListener("click", () => onCardClick(el));
+    el.addEventListener("keydown", (e) => {
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); onCardClick(el); }
+    });
+    $("#colRight").appendChild(el);
+  });
+
+  updateProgress();
+  updateStats();
+  buildReviewPanel();
+  startTime = Date.now();
+  timerId = setInterval(updateTime, 500);
+  updateTime();
+}
+
+/* ============================ 顶部控件 ============================ */
+function buildBankSelect(){
+  const sel = $("#bankSelect");
+  if(BANKS.length <= 1){
+    sel.style.display = "none";
+    return;
+  }
+  BANKS.forEach((b, i) => {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = b.title;
+    sel.appendChild(opt);
+  });
+  sel.value = bankIndex;
+  sel.addEventListener("change", () => {
+    bankIndex = parseInt(sel.value, 10);
+    startGame();
+  });
+}
+
+/* ============================ 初始化 ============================ */
+document.addEventListener("pointerdown", ensureAudio);
+
+$("#soundBtn").addEventListener("click", () => {
+  muted = !muted;
+  $("#soundBtn").textContent = muted ? "🔇" : "🔊";
+  ensureAudio();
+  if(!muted) playClick();
+});
+
+$("#restartBtn").addEventListener("click", startGame);
+$("#againBtn").addEventListener("click", () => { $("#overlay").classList.remove("show"); startGame(); });
+$("#closeBtn").addEventListener("click", () => $("#overlay").classList.remove("show"));
+
+$("#reviewToggle").addEventListener("click", () => {
+  const panel = $("#reviewPanel");
+  panel.classList.toggle("open");
+  $("#reviewToggle").textContent = panel.classList.contains("open")
+    ? "🙈 收起知识点与解析"
+    : "📖 查看本组知识点与解析";
+});
+
+buildBankSelect();
+startGame();
+</script>
+</body>
+</html>
