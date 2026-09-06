@@ -55,6 +55,11 @@
     font-family:inherit;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);
     max-width:200px;
   }
+  .unit-badge{
+    display:inline-flex;align-items:center;gap:8px;margin:2px 0 10px;padding:8px 14px;
+    border:2px solid #1cb0f6;color:#1cb0f6;background:#fff;border-radius:999px;
+    font-size:14px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.06);
+  }
   .subtitle{
     font-size:15px;line-height:1.6;color:#555;margin:4px 0 14px;padding:12px 16px;
     background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.06);
@@ -184,6 +189,7 @@
     </div>
   </header>
 
+  <div class="unit-badge" id="unitBadge"></div>
   <div class="subtitle" id="subtitle"></div>
 
   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -251,14 +257,19 @@
  *      answer      : 右侧卡片显示的答案（不同题目可以共用同一个答案，
  *                     如本组就有两题答案都是“生长 (Growth)”）
  *      explanation : 连线正确后展示的解析
- *    （可选）leftTag / rightTag：左右卡片的小标签文字，默认“题目 / 答案”
+ *    （可选）unit / icon / accent / colors / leftTag / rightTag：
+ *            单元名称、图标、主题色、左列卡片配色、左右卡片小标签
  * 4. 保存文件后，直接用浏览器打开即可看到新的一组题目；
  * 5. 如果 BANKS 里有多组题目，页面左上角会出现下拉框可随时切换。
  * ===================================================================== */
 const BANKS = [
   {
     id: "growth-basics",
+    unit: "第一单元",
+    icon: "🌱",
     title: "生长 · 发育 · 成熟 · 老化",
+    accent: "#1cb0f6",
+    colors: ["#1cb0f6", "#ce82ff", "#ff9600"],
     subtitle: "请判断以下 5 个现象分别属于 生长 / 发育 / 成熟 / 老化？",
     leftTag: "现象",
     rightTag: "答案",
@@ -292,6 +303,49 @@ const BANKS = [
         left: "一个青春期的男孩，在一年内身高猛增了10厘米。",
         answer: "生长 (Growth)",
         explanation: "这是青春期生长突增的典型表现，是身体形态在“量”上的快速增加。"
+      }
+    ]
+  },
+  {
+    id: "growth-rules-quiz",
+    unit: "第二单元",
+    icon: "🧩",
+    title: "生长发育规律 · 随堂检测",
+    accent: "#ce82ff",
+    colors: ["#ff9600", "#ce82ff", "#ffc800"],
+    subtitle: "随堂检测 · 快问快答：把左边的提问，连到右边对应的答案吧！",
+    leftTag: "提问",
+    rightTag: "答案",
+    pairs: [
+      {
+        id: "q1",
+        left: "生长发育的第一个高峰和第二个高峰，分别出现在哪两个时期？",
+        answer: "婴儿期和青春期",
+        explanation: "生长发育有“两个高峰”：第一个高峰在婴儿期，第二个高峰在青春期。"
+      },
+      {
+        id: "q2",
+        left: "“狼孩”错过了语言最佳期，以后很难学会语言，体现的是哪条规律？",
+        answer: "生长关键期",
+        explanation: "体现“生长关键期”规律：关键期一旦错过就难以弥补，所以要抓住早期发展的时机。"
+      },
+      {
+        id: "q3",
+        left: "孩子生病体重下降，病好了又快速增长、回到原来的水平，这种现象叫什么？",
+        answer: "生长轨迹现象",
+        explanation: "叫“生长轨迹现象”：偏离了原有生长轨迹后可以追赶回来，具有自我修正的能力。"
+      },
+      {
+        id: "q4",
+        left: "神经、淋巴、生殖三个系统中，哪个发育最早、哪个发育最晚？",
+        answer: "神经系统最早，生殖系统最晚",
+        explanation: "各系统发育速度并不均衡：神经系统发育最早、最快，生殖系统发育得最晚。"
+      },
+      {
+        id: "q6",
+        left: "判断题：一个11个月的婴儿不会独站，但能扶着站，这正常吗？",
+        answer: "正常",
+        explanation: "正常。独站的正常范围大约是10～15个月，应该用“正常范围”的眼光看待发育，单次落后不等于异常。"
       }
     ]
   }
@@ -583,7 +637,7 @@ function launchConfetti(){
 function buildReviewPanel(){
   const panel = $("#reviewPanel");
   const bank = BANKS[bankIndex];
-  panel.innerHTML = "<h3>📖 " + bank.title + " · 知识点与解析</h3>";
+  panel.innerHTML = "<h3>📖 " + (bank.unit ? bank.unit + " · " : "") + bank.title + " · 知识点与解析</h3>";
   bank.pairs.forEach((p, i) => {
     const d = document.createElement("div");
     d.className = "review-item";
@@ -603,6 +657,13 @@ function startGame(){
 
   $("#subtitle").textContent = bank.subtitle;
   document.title = bank.title + " · 连线配对记忆游戏";
+
+  const badge = $("#unitBadge");
+  badge.textContent = (bank.icon ? bank.icon + " " : "") + (bank.unit ? bank.unit + " · " : "") + bank.title;
+  const accent = bank.accent || "#1cb0f6";
+  badge.style.borderColor = accent;
+  badge.style.color = accent;
+  badge.style.background = accent + "1f";
 
   const leftTag  = bank.leftTag  || "题目";
   const rightTag = bank.rightTag || "答案";
@@ -628,6 +689,7 @@ function startGame(){
     el.tabIndex = 0;
     el.style.animationDelay = (i * 0.06) + "s";
     el.innerHTML = '<span class="tag">' + leftTag + '</span><div class="qtext"></div>';
+    if(bank.colors){ el.style.borderLeftColor = bank.colors[i % bank.colors.length]; }
     el.querySelector(".qtext").textContent = pair.left;
     el.addEventListener("click", () => onCardClick(el));
     el.addEventListener("keydown", (e) => {
@@ -673,7 +735,7 @@ function buildBankSelect(){
   BANKS.forEach((b, i) => {
     const opt = document.createElement("option");
     opt.value = i;
-    opt.textContent = b.title;
+    opt.textContent = (b.icon ? b.icon + " " : "") + (b.unit ? b.unit + " · " : "") + b.title;
     sel.appendChild(opt);
   });
   sel.value = bankIndex;
